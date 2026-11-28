@@ -1,0 +1,36 @@
+SINAL DE MARTE — RESUMO DO CÓDIGO
+
+O jogo foi feito com HTML, CSS e JavaScript. O HTML contém o Canvas, que é a área onde o jogo aparece. O CSS cuida da aparência das páginas. O arquivo js/game.js contém as regras e o funcionamento da partida.
+
+COMO A PARTIDA FUNCIONA
+
+1. O jogo cria a nave, os núcleos e os drones. Cada um é representado por um objeto com informações como posição, velocidade e estado.
+2. A função desenhar() atualiza a tela repetidamente com requestAnimationFrame(). Ela desenha o cenário e os objetos, e chama atualizar() para avançar a partida.
+3. As teclas pressionadas são guardadas em um objeto chamado teclas. A função moverNave() usa esses valores para girar, acelerar ou mover a nave para trás.
+4. A função disparar() cria tiros quando a tecla Espaço está pressionada. Os tiros e os drones são movidos a cada atualização.
+5. A função verificarColisoes() verifica se a nave coletou um núcleo ou tocou em um drone, e se um tiro atingiu um drone. As colisões também podem reduzir as vidas.
+6. Para vencer o setor, é necessário coletar os quatro núcleos, neutralizar todos os drones e pilotar até o portal na parte superior da tela. A equipe tem três vidas.
+7. Os botões iniciam ou reiniciam a partida e permitem escolher outro setor. A tecla R também reinicia o setor.
+
+FUNÇÕES PRINCIPAIS
+
+criarNave(), criarNucleos() e criarDrones(): preparam os objetos da partida.
+moverNave(), moverDrones() e moverTiros(): atualizam as posições dos objetos.
+disparar(): cria os tiros da nave.
+verificarColisoes(): confere contatos entre a nave, os núcleos, os drones e os tiros.
+desenhar(): mostra o cenário e os objetos no Canvas a cada quadro.
+atualizarPainel(): mostra vidas, núcleos coletados e drones restantes.
+terminarJogo(): mostra a mensagem de vitória ou de fim de partida.
+
+COMANDOS
+
+Seta esquerda: girar para a esquerda.
+Seta direita: girar para a direita.
+Seta para cima: acelerar.
+Seta para baixo: mover para trás.
+Espaço: disparar.
+R: reiniciar o setor.
+
+IDEIA PRINCIPAL DO CÓDIGO
+
+O programa usa funções para dividir as tarefas, objetos para guardar os dados dos elementos do jogo, arrays para organizar grupos de objetos, condicionais para tomar decisões e laços de repetição para percorrer os objetos. O Canvas desenha a partida e os eventos do teclado controlam a nave.

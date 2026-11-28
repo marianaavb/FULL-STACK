@@ -1,4 +1,150 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10151c"><meta name="description" content="Jogue Sinal de Marte: conecte o reator aos receptores antes que acabem suas ações."><title>Jogar — Sinal de Marte</title><link rel="stylesheet" href="css/style.css"><script src="js/site.js" defer></script><script src="js/game.js" defer></script></head>
-<body><header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">SM</span><span>SINAL<span class="brand-dim"> DE MARTE</span></span></a><button class="menu-toggle" aria-label="Abrir menu" aria-expanded="false">☰</button><nav class="main-nav"><a href="index.html">O projeto</a><a href="desenvolvedores.html">Desenvolvedores</a><a class="active" href="jogo.html">Jogar</a></nav></header>
-<main><section class="game-intro shell"><div><p class="eyebrow"><span class="live-dot"></span> SIMULADOR DE REDE · ONLINE</p><h1>Restabeleça<br><span class="accent">a conexão.</span></h1><p>Oriente a energia do reator e alimente todos os receptores antes que as ações acabem.</p></div><div class="game-code"><span>PROTOCOLO</span><strong>SM—184</strong><span>PUZZLE DE ROTA / v1.0</span></div></section><section class="game-shell shell"><div class="game-toolbar"><div><span class="eyebrow">MISSÃO ATUAL</span><strong id="level-name">01 / PRIMEIRO CONTATO</strong></div><div class="game-stats"><span>AÇÕES <strong id="moves-left">—</strong></span><span>RECEPTORES <strong id="receivers">—</strong></span></div><button class="icon-button" id="reset-button" type="button" aria-label="Reiniciar fase" title="Reiniciar fase">↺</button></div><div class="canvas-wrap"><canvas id="game-canvas" aria-label="Tabuleiro de circuitos. Clique em uma peça para girá-la."></canvas><div class="game-overlay" id="game-overlay"><div class="overlay-card"><span class="eyebrow">SINAL DE MARTE · MISSÃO 01</span><h2>Conecte a estação.</h2><p>Gire os circuitos para criar uma rota entre o reator e todos os receptores. Você tem movimentos limitados.</p><button class="button button-primary" id="start-button" type="button">Iniciar missão <span>↗</span></button></div></div></div><div class="game-bottom"><p id="game-message" aria-live="polite">Aguardando início da missão.</p><div class="level-controls"><button class="level-button" id="prev-level" type="button" aria-label="Fase anterior">←</button><span id="level-indicator">FASE 01 / 05</span><button class="level-button" id="next-level" type="button" aria-label="Próxima fase">→</button></div></div></section><section class="howto shell"><div class="howto-title"><p class="eyebrow">MANUAL DE OPERAÇÃO</p><h2>Como jogar</h2><p>Planeje primeiro. Cada giro custa uma ação.</p></div><div class="howto-list"><article><span>01</span><div><h3>Gire os circuitos</h3><p>Clique em uma peça do tabuleiro ou use as setas do teclado para selecionar e girar a peça.</p></div></article><article><span>02</span><div><h3>Conecte reator e receptores</h3><p>As conexões precisam formar caminhos contínuos. A energia se propaga automaticamente a partir do reator.</p></div></article><article><span>03</span><div><h3>Alimente todos os módulos</h3><p>O objetivo é iluminar todos os receptores dentro do limite de ações. Vencer libera a fase seguinte.</p></div></article></div><div class="key-guide"><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> selecionar</span><span><kbd>Enter</kbd> ou <kbd>Espaço</kbd> girar</span><span><kbd>R</kbd> reiniciar</span></div></section></main><footer class="site-footer shell"><a class="brand" href="index.html"><span class="brand-mark">SM</span><span>SINAL<span class="brand-dim"> DE MARTE</span></span></a><span>PROJETO ACADÊMICO · 2026</span><a href="desenvolvedores.html">CONHECER A EQUIPE ↗</a></footer></body></html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10151c">
+    <meta
+      name="description"
+      content="Pilote uma nave, recupere os núcleos e neutralize os drones no jogo Sinal de Marte."
+    >
+    <title>Jogar — Sinal de Marte</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/site.js" defer></script>
+    <script src="js/game.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">SM</span>
+        <span>SINAL<span class="brand-dim"> DE MARTE</span></span>
+      </a>
+      <button class="menu-toggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
+      <nav class="main-nav">
+        <a href="index.html">O projeto</a>
+        <a href="desenvolvedores.html">Desenvolvedores</a>
+        <a class="active" href="jogo.html">Jogar</a>
+      </nav>
+    </header>
+    <main>
+      <section class="game-intro shell">
+        <div>
+          <p class="eyebrow">
+            <span class="live-dot"></span> OPERAÇÃO DE RESGATE
+          </p>
+          <h1>Abra caminho<br><span class="accent">até a estação.</span></h1>
+          <p>
+            Pilote, desvie e dispare. Recupere os núcleos antes que sua nave perca todas as vidas.
+          </p>
+        </div>
+        <div class="game-code">
+          <span>PROTOCOLO</span>
+          <strong>CCP-120</strong>
+          <span>RESGATE ESPACIAL / v1.0</span>
+        </div>
+      </section>
+      <section class="game-shell shell">
+        <div class="game-toolbar">
+          <div>
+            <span class="eyebrow">MISSÃO ATUAL</span>
+            <strong id="level-name">01 / ÓRBITA BAIXA</strong>
+          </div>
+          <div class="game-stats">
+            <span>VIDAS <strong id="moves-left">3 / 3</strong></span>
+            <span>NÚCLEOS / DRONES <strong id="receivers">0/4 · 3</strong></span>
+          </div>
+          <button
+            class="icon-button"
+            id="reset-button"
+            type="button"
+            aria-label="Reiniciar setor"
+            title="Reiniciar setor"
+          >↺</button>
+        </div>
+        <div class="canvas-wrap">
+          <canvas
+            id="game-canvas"
+            aria-label="Campo espacial. Pilote com as setas do teclado e pressione Espaço para disparar."
+          ></canvas>
+          <div class="game-overlay" id="game-overlay">
+            <div class="overlay-card">
+              <span class="eyebrow">SINAL DE MARTE · SETOR 01</span>
+              <h2>Resgate a estação.</h2>
+              <p>
+                Recupere os quatro núcleos e neutralize os drones. O portal de saída só abre
+                quando os dois objetivos forem concluídos.
+              </p>
+              <button class="button button-primary" id="start-button" type="button">
+                Iniciar missão <span>↗</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="game-bottom">
+          <p id="game-message" aria-live="polite">Aguardando início da missão.</p>
+          <div class="level-controls">
+            <button class="level-button" id="prev-level" type="button" aria-label="Setor anterior">
+              ←
+            </button>
+            <span id="level-indicator">SETOR 01 / 03</span>
+            <button class="level-button" id="next-level" type="button" aria-label="Próximo setor">
+              →
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="howto shell">
+        <div class="howto-title">
+          <p class="eyebrow">MANUAL DE OPERAÇÃO</p>
+          <h2>Como jogar</h2>
+          <p>Pilotagem e combate são necessários para cumprir a missão.</p>
+        </div>
+        <div class="howto-list">
+          <article>
+            <span>01</span>
+            <div>
+              <h3>Gire e pilote</h3>
+              <p>
+                <kbd>←</kbd> gira para a esquerda; <kbd>→</kbd> gira para a direita.
+                <kbd>↑</kbd> acelera e <kbd>↓</kbd> dá marcha à ré.
+              </p>
+            </div>
+          </article>
+          <article>
+            <span>02</span>
+            <div>
+              <h3>Mire e dispare</h3>
+              <p>
+                Gire a nave para apontar. Segure <kbd>Espaço</kbd> para disparar contra os drones
+                que perseguem você.
+              </p>
+            </div>
+          </article>
+          <article>
+            <span>03</span>
+            <div>
+              <h3>Complete os objetivos</h3>
+              <p>
+                Toque nos quatro núcleos para recolhê-los e destrua todos os drones. Depois, leve
+                a nave até o portal na parte superior.
+              </p>
+            </div>
+          </article>
+        </div>
+        <div class="key-guide">
+          <span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> pilotar</span>
+          <span><kbd>Espaço</kbd> disparar</span>
+          <span><kbd>R</kbd> reiniciar</span>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer shell">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">SM</span>
+        <span>SINAL<span class="brand-dim"> DE MARTE</span></span>
+      </a>
+      <span>PROJETO ACADÊMICO · 2026</span>
+      <a href="desenvolvedores.html">CONHECER A EQUIPE ↗</a>
+    </footer>
+  </body>
+</html>

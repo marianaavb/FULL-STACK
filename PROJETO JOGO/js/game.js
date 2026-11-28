@@ -1,185 +1,128 @@
-// Sinal de Marte - lógica feita com funções, arrays, objetos e Canvas.
-// Um circuito tem uma abertura para cada direção. As posições são:
-// 1 = cima, 2 = direita, 4 = baixo e 8 = esquerda.
+// Sinal de Marte: piloto uma nave, recolho núcleos e disparo contra drones.
+// Este arquivo usa funções, variáveis, objetos, arrays, if e for.
 
 var canvas = document.getElementById('game-canvas');
 if (canvas) {
   var ctx = canvas.getContext('2d');
-  var tamanho = 5;
-  var tabuleiro = [];
-  var fase = 1;
-  var acoes = 0;
-  var limite = 75;
-  var jogoIniciado = false;
-  var celula = 0;
-  var margemX = 0;
-  var margemY = 0;
-  var tempoAnimacao = 0;
-  var receptorX = 0;
-  var receptorY = 0;
-  var celulaSelecionada = { x: 1, y: 0 };
+  var largura = 0;
+  var altura = 0;
+  var nave;
+  var drones = [];
+  var nucleos = [];
+  var tiros = [];
+  var teclas = {};
+  var setor = 1;
+  var vidas = 3;
+  var coletados = 0;
+  var jogoAtivo = false;
+  var fimDeJogo = false;
+  var tempoTiro = 0;
+  var tempo = 0;
 
   var botaoInicio = document.getElementById('start-button');
   var botaoReiniciar = document.getElementById('reset-button');
   var botaoAnterior = document.getElementById('prev-level');
   var botaoProximo = document.getElementById('next-level');
+  var painel = document.getElementById('game-overlay');
 
-  function abrirDirecao(x, y, sentido) {
-    if (sentido == 1) {
-      y = y - 1;
-    } else if (sentido == 2) {
-      x = x + 1;
-    } else if (sentido == 4) {
-      y = y + 1;
-    } else if (sentido == 8) {
-      x = x - 1;
-    }
-    return { x: x, y: y };
+  function criarNave() {
+    nave = {
+      x: largura / 2,
+      y: altura - 55,
+      angulo: -Math.PI / 2,
+      velocidadeX: 0,
+      velocidadeY: 0,
+      raio: 13
+    };
   }
 
-  function oposta(sentido) {
-    if (sentido == 1) return 4;
-    if (sentido == 2) return 8;
-    if (sentido == 4) return 1;
-    return 2;
-  }
-
-  function criarTabuleiro() {
-    tabuleiro = [];
-    var y, x;
-    for (y = 0; y < tamanho; y++) {
-      tabuleiro[y] = [];
-      for (x = 0; x < tamanho; x++) {
-        tabuleiro[y][x] = { tipo: 'fio', portas: 0, giro: 0, ligado: false };
-      }
-    }
-
-    // Desenha uma rota serpentina que passa por todas as peças.
-    var rota = [];
-    var linha;
-    var contador = 0;
-    for (linha = 0; linha < tamanho; linha++) {
-      if (linha % 2 == 0) {
-        for (x = 0; x < tamanho; x++) {
-          rota[contador] = { x: x, y: linha };
-          contador++;
-        }
-      } else {
-        for (x = tamanho - 1; x >= 0; x--) {
-          rota[contador] = { x: x, y: linha };
-          contador++;
-        }
-      }
-    }
-
-    for (contador = 0; contador < rota.length; contador++) {
-      var atual = rota[contador];
-      if (contador > 0) {
-        var anterior = rota[contador - 1];
-        if (anterior.x < atual.x) tabuleiro[atual.y][atual.x].portas += 8;
-        if (anterior.x > atual.x) tabuleiro[atual.y][atual.x].portas += 2;
-        if (anterior.y < atual.y) tabuleiro[atual.y][atual.x].portas += 1;
-        if (anterior.y > atual.y) tabuleiro[atual.y][atual.x].portas += 4;
-      }
-      if (contador < rota.length - 1) {
-        var seguinte = rota[contador + 1];
-        if (seguinte.x < atual.x) tabuleiro[atual.y][atual.x].portas += 8;
-        if (seguinte.x > atual.x) tabuleiro[atual.y][atual.x].portas += 2;
-        if (seguinte.y < atual.y) tabuleiro[atual.y][atual.x].portas += 1;
-        if (seguinte.y > atual.y) tabuleiro[atual.y][atual.x].portas += 4;
-      }
-    }
-
-    tabuleiro[0][0].tipo = 'reator';
-    receptorX = rota[rota.length - 1].x;
-    receptorY = rota[rota.length - 1].y;
-    tabuleiro[receptorY][receptorX].tipo = 'receptor';
-
-    // Embaralha a direção inicial das peças. Os terminais ficam fixos.
-    for (y = 0; y < tamanho; y++) {
-      for (x = 0; x < tamanho; x++) {
-        if (tabuleiro[y][x].tipo == 'fio') {
-          tabuleiro[y][x].giro = Math.floor(Math.random() * 4);
-        }
-      }
-    }
-    limite = tamanho * tamanho * 3;
-    calcularEnergia();
-  }
-
-  function portasAtuais(peca) {
-    var portas = peca.portas;
-    var vezes = peca.giro;
-    for (var i = 0; i < vezes; i++) {
-      var novaPorta = 0;
-      if (portas & 1) novaPorta += 2;
-      if (portas & 2) novaPorta += 4;
-      if (portas & 4) novaPorta += 8;
-      if (portas & 8) novaPorta += 1;
-      portas = novaPorta;
-    }
-    return portas;
-  }
-
-  function calcularEnergia() {
-    var y, x;
-    for (y = 0; y < tamanho; y++) {
-      for (x = 0; x < tamanho; x++) {
-        tabuleiro[y][x].ligado = false;
-      }
-    }
-    tabuleiro[0][0].ligado = true;
-
-    // Repete a verificação até que nenhum novo circuito receba energia.
-    var mudou = true;
-    while (mudou) {
-      mudou = false;
-      for (y = 0; y < tamanho; y++) {
-        for (x = 0; x < tamanho; x++) {
-          if (tabuleiro[y][x].ligado) {
-            var saidas = portasAtuais(tabuleiro[y][x]);
-            var direcao = 1;
-            for (var d = 0; d < 4; d++) {
-              if (saidas & direcao) {
-                var vizinho = abrirDirecao(x, y, direcao);
-                if (vizinho.x >= 0 && vizinho.x < tamanho && vizinho.y >= 0 && vizinho.y < tamanho) {
-                  var pecaVizinha = tabuleiro[vizinho.y][vizinho.x];
-                  if ((portasAtuais(pecaVizinha) & oposta(direcao)) && !pecaVizinha.ligado) {
-                    pecaVizinha.ligado = true;
-                    mudou = true;
-                  }
-                }
-              }
-              direcao = direcao * 2;
-            }
-          }
-        }
-      }
+  function criarNucleos() {
+    nucleos = [];
+    var posicoes = [
+      { x: largura * 0.2, y: altura * 0.28 },
+      { x: largura * 0.78, y: altura * 0.22 },
+      { x: largura * 0.5, y: altura * 0.48 },
+      { x: largura * 0.25, y: altura * 0.68 }
+    ];
+    for (var i = 0; i < posicoes.length; i++) {
+      nucleos.push({
+        x: posicoes[i].x,
+        y: posicoes[i].y,
+        raio: 8,
+        coletado: false,
+        fase: i
+      });
     }
   }
 
-  function atualizarInformacoes() {
-    var ligado = tabuleiro[receptorY][receptorX].ligado;
-    document.getElementById('moves-left').textContent = String(Math.max(0, limite - acoes)).padStart(2, '0');
-    document.getElementById('receivers').textContent = ligado ? '01/01' : '00/01';
-    document.getElementById('level-name').textContent = '0' + fase + ' / ' + nomeFase();
-    document.getElementById('level-indicator').textContent = 'FASE 0' + fase + ' / 05';
-
-    if (jogoIniciado && ligado) {
-      mostrarMensagem('FASE CONCLUÍDA', 'Energia restaurada.', 'A rota chegou ao receptor. Você pode seguir para a próxima fase.');
-      document.getElementById('start-button').innerHTML = 'Próxima missão <span>↗</span>';
-      document.getElementById('game-message').textContent = 'Rota estável. Receptor alimentado.';
-      document.getElementById('game-overlay').classList.remove('hidden');
-      jogoIniciado = false;
-    } else if (jogoIniciado && acoes >= limite) {
-      mostrarMensagem('RESERVA ESGOTADA', 'Tente outra rota.', 'Você ficou sem ações. Reinicie a fase para tentar novamente.');
-      document.getElementById('start-button').innerHTML = 'Tentar novamente <span>↻</span>';
-      document.getElementById('game-message').textContent = 'Ações esgotadas. Reinicie a fase.';
-      document.getElementById('game-overlay').classList.remove('hidden');
-      jogoIniciado = false;
-    } else if (jogoIniciado) {
-      document.getElementById('game-message').textContent = 'Gire peças até a energia chegar ao receptor.';
+  function criarDrones() {
+    drones = [];
+    var quantidade = setor + 2;
+    for (var i = 0; i < quantidade; i++) {
+      var lado = i % 2 == 0 ? 0.12 : 0.88;
+      var y = altura * (0.24 + (i * 0.16) % 0.52);
+      drones.push({
+        x: largura * lado,
+        y: y,
+        raio: 12,
+        velocidade: 28 + setor * 5,
+        vivo: true,
+        fase: i
+      });
     }
+  }
+
+  function iniciarJogo() {
+    criarNave();
+    criarNucleos();
+    criarDrones();
+    tiros = [];
+    vidas = 3;
+    coletados = 0;
+    tempoTiro = 0;
+    fimDeJogo = false;
+    jogoAtivo = true;
+    painel.classList.add('hidden');
+    atualizarPainel();
+  }
+
+  function reiniciarJogo() {
+    iniciarJogo();
+    document.getElementById('game-message').textContent = 'Setor reiniciado. Boa sorte, piloto.';
+  }
+
+  function mudarSetor(direcao) {
+    setor = setor + direcao;
+    if (setor < 1) setor = 3;
+    if (setor > 3) setor = 1;
+    document.getElementById('level-name').textContent = nomeSetor();
+    document.getElementById('level-indicator').textContent = 'SETOR 0' + setor + ' / 03';
+    mostrarMensagem(
+      'SINAL DE MARTE · SETOR 0' + setor,
+      'Prepare a nave.',
+      'Pilote, recolha os quatro núcleos e neutralize todos os drones para abrir o portal.'
+    );
+    botaoInicio.innerHTML = 'Iniciar setor <span>↗</span>';
+    vidas = 3;
+    coletados = 0;
+    criarNave();
+    criarNucleos();
+    criarDrones();
+    tiros = [];
+    fimDeJogo = false;
+    jogoAtivo = false;
+    painel.classList.remove('hidden');
+    atualizarPainel();
+  }
+
+  function nomeSetor() {
+    if (setor == 1) {
+      return '01 / ÓRBITA BAIXA';
+    }
+    if (setor == 2) {
+      return '02 / CAMPO DE DETRITOS';
+    }
+    return '03 / ESTAÇÃO ÓRBITA FEI';
   }
 
   function mostrarMensagem(rotulo, titulo, texto) {
@@ -189,182 +132,359 @@ if (canvas) {
     cartao.querySelector('p').textContent = texto;
   }
 
-  function nomeFase() {
-    if (fase == 1) return 'PRIMEIRO CONTATO';
-    if (fase == 2) return 'ROTA DE SERVIÇO';
-    if (fase == 3) return 'CAMPO DE DETRITOS';
-    if (fase == 4) return 'SINAL INTERMITENTE';
-    return 'ÚLTIMA TRANSMISSÃO';
+  function atualizarPainel() {
+    document.getElementById('level-name').textContent = nomeSetor();
+    document.getElementById('level-indicator').textContent = 'SETOR 0' + setor + ' / 03';
+    document.getElementById('moves-left').textContent = vidas + ' / 3';
+    var dronesVivos = 0;
+    for (var i = 0; i < drones.length; i++) {
+      if (drones[i].vivo) {
+        dronesVivos++;
+      }
+    }
+    document.getElementById('receivers').textContent = coletados + '/4 · ' + dronesVivos;
   }
 
-  function desenharPeca(x, y) {
-    var peca = tabuleiro[y][x];
-    var inicioX = margemX + x * celula;
-    var inicioY = margemY + y * celula;
-    var centroX = inicioX + celula / 2;
-    var centroY = inicioY + celula / 2;
-    var portas = portasAtuais(peca);
-    var cor = peca.ligado ? '#cbf36a' : '#50606b';
-    var raio = celula * 0.34;
+  function moverNave() {
+    if (teclas.ArrowLeft) {
+      nave.angulo = nave.angulo - 0.055;
+    }
+    if (teclas.ArrowRight) {
+      nave.angulo = nave.angulo + 0.055;
+    }
 
-    ctx.fillStyle = (celulaSelecionada.x == x && celulaSelecionada.y == y) ? '#26332d' : '#151e27';
-    ctx.fillRect(inicioX + 2, inicioY + 2, celula - 4, celula - 4);
-    ctx.strokeStyle = (celulaSelecionada.x == x && celulaSelecionada.y == y) ? '#cbf36a' : '#26333e';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(inicioX + 2, inicioY + 2, celula - 4, celula - 4);
+    if (teclas.ArrowUp) {
+      nave.velocidadeX = nave.velocidadeX + Math.cos(nave.angulo) * 0.12;
+      nave.velocidadeY = nave.velocidadeY + Math.sin(nave.angulo) * 0.12;
+    }
+    if (teclas.ArrowDown) {
+      nave.velocidadeX = nave.velocidadeX - Math.cos(nave.angulo) * 0.07;
+      nave.velocidadeY = nave.velocidadeY - Math.sin(nave.angulo) * 0.07;
+    }
 
-    // Desenha as quatro saídas da peça.
-    ctx.strokeStyle = cor;
-    ctx.lineWidth = Math.max(3, celula * 0.07);
-    ctx.lineCap = 'round';
-    if (portas & 1) desenharCabo(centroX, centroY, centroX, centroY - raio);
-    if (portas & 2) desenharCabo(centroX, centroY, centroX + raio, centroY);
-    if (portas & 4) desenharCabo(centroX, centroY, centroX, centroY + raio);
-    if (portas & 8) desenharCabo(centroX, centroY, centroX - raio, centroY);
+    nave.velocidadeX = nave.velocidadeX * 0.985;
+    nave.velocidadeY = nave.velocidadeY * 0.985;
+    nave.x = nave.x + nave.velocidadeX;
+    nave.y = nave.y + nave.velocidadeY;
 
-    ctx.beginPath();
-    ctx.arc(centroX, centroY, celula * 0.09, 0, Math.PI * 2);
-    ctx.fillStyle = cor;
-    ctx.fill();
-
-    if (peca.tipo == 'reator' || peca.tipo == 'receptor') {
-      ctx.beginPath();
-      ctx.arc(centroX, centroY, celula * 0.23, 0, Math.PI * 2);
-      ctx.fillStyle = peca.ligado ? '#cbf36a' : '#1c2730';
-      ctx.fill();
-      ctx.strokeStyle = '#cbf36a';
-      ctx.stroke();
-      ctx.fillStyle = '#111810';
-      ctx.font = 'bold ' + Math.max(8, celula * 0.18) + 'px monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(peca.tipo == 'reator' ? 'R' : '◆', centroX, centroY);
+    if (nave.x < nave.raio) {
+      nave.x = nave.raio;
+      nave.velocidadeX = 0;
+    }
+    if (nave.x > largura - nave.raio) {
+      nave.x = largura - nave.raio;
+      nave.velocidadeX = 0;
+    }
+    if (nave.y < nave.raio) {
+      nave.y = nave.raio;
+      nave.velocidadeY = 0;
+    }
+    if (nave.y > altura - nave.raio) {
+      nave.y = altura - nave.raio;
+      nave.velocidadeY = 0;
     }
   }
 
-  function desenharCabo(x1, y1, x2, y2) {
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.stroke();
+  function disparar() {
+    if (teclas[' '] && tempoTiro <= 0) {
+      tiros.push({
+        x: nave.x + Math.cos(nave.angulo) * 17,
+        y: nave.y + Math.sin(nave.angulo) * 17,
+        velocidadeX: Math.cos(nave.angulo) * 5,
+        velocidadeY: Math.sin(nave.angulo) * 5,
+        vida: 55
+      });
+      tempoTiro = 13;
+    }
+    if (tempoTiro > 0) {
+      tempoTiro--;
+    }
   }
 
-  function desenhar() {
-    if (!ctx || celula == 0) return;
-    ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-    ctx.fillStyle = '#0e151b';
-    ctx.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+  function moverTiros() {
+    for (var i = tiros.length - 1; i >= 0; i--) {
+      tiros[i].x = tiros[i].x + tiros[i].velocidadeX;
+      tiros[i].y = tiros[i].y + tiros[i].velocidadeY;
+      tiros[i].vida--;
+      if (
+        tiros[i].vida <= 0 ||
+        tiros[i].x < 0 ||
+        tiros[i].x > largura ||
+        tiros[i].y < 0 ||
+        tiros[i].y > altura
+      ) {
+        tiros.splice(i, 1);
+      }
+    }
+  }
 
-    for (var y = 0; y < tamanho; y++) {
-      for (var x = 0; x < tamanho; x++) {
-        desenharPeca(x, y);
+  function moverDrones() {
+    for (var i = 0; i < drones.length; i++) {
+      if (drones[i].vivo) {
+        var distanciaX = nave.x - drones[i].x;
+        var distanciaY = nave.y - drones[i].y;
+        var distancia = Math.sqrt(distanciaX * distanciaX + distanciaY * distanciaY);
+        if (distancia > 1) {
+          drones[i].x = drones[i].x + distanciaX / distancia * drones[i].velocidade * 0.016;
+          drones[i].y = drones[i].y + distanciaY / distancia * drones[i].velocidade * 0.016;
+        }
+      }
+    }
+  }
+
+  function distanciaEntre(x1, y1, x2, y2) {
+    var dx = x1 - x2;
+    var dy = y1 - y2;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function verificarColisoes() {
+    for (var i = 0; i < nucleos.length; i++) {
+      if (
+        !nucleos[i].coletado &&
+        distanciaEntre(nave.x, nave.y, nucleos[i].x, nucleos[i].y) <
+          nave.raio + nucleos[i].raio
+      ) {
+        nucleos[i].coletado = true;
+        coletados++;
+        document.getElementById('game-message').textContent = 'Núcleo recuperado. Continue a missão!';
       }
     }
 
-    // Pulso simples para mostrar que a rede está ativa.
-    tempoAnimacao = tempoAnimacao + 0.04;
-    if (jogoIniciado) {
-      ctx.fillStyle = 'rgba(203, 243, 106, ' + (0.1 + Math.abs(Math.sin(tempoAnimacao)) * 0.12) + ')';
-      ctx.fillRect(margemX, margemY - 5, celula * tamanho, 2);
+    for (var t = tiros.length - 1; t >= 0; t--) {
+      for (var d = 0; d < drones.length; d++) {
+        if (
+          drones[d].vivo &&
+          distanciaEntre(tiros[t].x, tiros[t].y, drones[d].x, drones[d].y) <
+            drones[d].raio
+        ) {
+          drones[d].vivo = false;
+          tiros.splice(t, 1);
+          break;
+        }
+      }
     }
+
+    for (var j = 0; j < drones.length; j++) {
+      if (
+        drones[j].vivo &&
+        distanciaEntre(nave.x, nave.y, drones[j].x, drones[j].y) <
+          nave.raio + drones[j].raio
+      ) {
+        drones[j].vivo = false;
+        vidas--;
+        nave.x = largura / 2;
+        nave.y = altura - 55;
+        nave.velocidadeX = 0;
+        nave.velocidadeY = 0;
+        document.getElementById('game-message').textContent = 'Impacto! Você perdeu uma vida.';
+        if (vidas <= 0) {
+          terminarJogo(false);
+          return;
+        }
+      }
+    }
+
+    var dronesRestantes = 0;
+    for (var k = 0; k < drones.length; k++) {
+      if (drones[k].vivo) {
+        dronesRestantes++;
+      }
+    }
+    if (coletados == 4 && dronesRestantes == 0) {
+      if (distanciaEntre(nave.x, nave.y, largura / 2, 27) < 24) {
+        terminarJogo(true);
+      } else {
+        document.getElementById('game-message').textContent = 'Portal aberto! Leve a nave até a saída no topo.';
+      }
+    }
+  }
+
+  function terminarJogo(vitoria) {
+    jogoAtivo = false;
+    fimDeJogo = true;
+    if (vitoria) {
+      mostrarMensagem(
+        'PORTAL ABERTO · SETOR 0' + setor,
+        'Missão cumprida!',
+        'Você recuperou os quatro núcleos e neutralizou os drones. A Estação Órbita FEI recebeu o sinal.'
+      );
+      botaoInicio.innerHTML =
+        setor < 3 ? 'Próximo setor <span>↗</span>' : 'Jogar novamente <span>↻</span>';
+      document.getElementById('game-message').textContent = 'Você alcançou o portal. Setor concluído!';
+    } else {
+      mostrarMensagem(
+        'SINAL PERDIDO',
+        'A nave foi danificada.',
+        'Você ficou sem vidas antes de abrir o portal. Reinicie o setor e tente outra estratégia.'
+      );
+      botaoInicio.innerHTML = 'Tentar novamente <span>↻</span>';
+      document.getElementById('game-message').textContent = 'Missão encerrada. Reinicie para tentar novamente.';
+    }
+    painel.classList.remove('hidden');
+  }
+
+  function desenharFundo() {
+    ctx.fillStyle = '#0e151b';
+    ctx.fillRect(0, 0, largura, altura);
+    ctx.fillStyle = '#34434c';
+    for (var i = 0; i < 38; i++) {
+      var x = (i * 137 + 31) % largura;
+      var y = (i * 83 + 19) % altura;
+      ctx.fillRect(x, y, 2, 2);
+    }
+    var portalAberto = coletados == 4;
+    for (var d = 0; d < drones.length; d++) {
+      if (drones[d].vivo) portalAberto = false;
+    }
+    ctx.beginPath();
+    ctx.arc(largura / 2, 27, 15, 0, Math.PI * 2);
+    ctx.strokeStyle = portalAberto ? '#cbf36a' : '#46535d';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = portalAberto ? '#cbf36a' : '#71808a';
+    ctx.font = '9px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      portalAberto ? 'SAÍDA ABERTA' : 'SAÍDA BLOQUEADA',
+      largura / 2,
+      55
+    );
+  }
+
+  function desenharNave() {
+    ctx.save();
+    ctx.translate(nave.x, nave.y);
+    ctx.rotate(nave.angulo + Math.PI / 2);
+    ctx.beginPath();
+    ctx.moveTo(0, -15);
+    ctx.lineTo(11, 12);
+    ctx.lineTo(0, 7);
+    ctx.lineTo(-11, 12);
+    ctx.closePath();
+    ctx.fillStyle = '#cbf36a';
+    ctx.fill();
+    if (teclas.ArrowUp) {
+      ctx.beginPath();
+      ctx.moveTo(-5, 10);
+      ctx.lineTo(0, 21 + Math.random() * 5);
+      ctx.lineTo(5, 10);
+      ctx.fillStyle = '#ff9b66';
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function desenharObjetos() {
+    for (var i = 0; i < nucleos.length; i++) {
+      if (!nucleos[i].coletado) {
+        ctx.beginPath();
+        ctx.arc(
+          nucleos[i].x,
+          nucleos[i].y,
+          nucleos[i].raio + Math.sin(tempo + i) * 2,
+          0,
+          Math.PI * 2
+        );
+        ctx.fillStyle = '#cbf36a';
+        ctx.fill();
+        ctx.fillStyle = '#172014';
+        ctx.fillRect(nucleos[i].x - 2, nucleos[i].y - 5, 4, 10);
+        ctx.fillRect(nucleos[i].x - 5, nucleos[i].y - 2, 10, 4);
+      }
+    }
+    for (var d = 0; d < drones.length; d++) {
+      if (drones[d].vivo) {
+        ctx.beginPath();
+        ctx.arc(drones[d].x, drones[d].y, drones[d].raio, 0, Math.PI * 2);
+        ctx.fillStyle = '#ff795e';
+        ctx.fill();
+        ctx.fillStyle = '#321b1c';
+        ctx.fillRect(drones[d].x - 5, drones[d].y - 2, 10, 4);
+      }
+    }
+    ctx.fillStyle = '#e9f6a9';
+    for (var t = 0; t < tiros.length; t++) {
+      ctx.beginPath();
+      ctx.arc(tiros[t].x, tiros[t].y, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function atualizar() {
+    if (jogoAtivo) {
+      moverNave();
+      disparar();
+      moverTiros();
+      moverDrones();
+      verificarColisoes();
+      atualizarPainel();
+      tempo = tempo + 0.06;
+    }
+  }
+
+  function desenhar() {
+    if (!ctx) return;
+    desenharFundo();
+    desenharObjetos();
+    if (nave) desenharNave();
+    atualizar();
     requestAnimationFrame(desenhar);
   }
 
   function ajustarCanvas() {
-    var largura = canvas.clientWidth;
-    var altura = canvas.clientHeight;
-    var proporcao = window.devicePixelRatio || 1;
-    canvas.width = largura * proporcao;
-    canvas.height = altura * proporcao;
-    ctx.setTransform(proporcao, 0, 0, proporcao, 0, 0);
-    celula = Math.floor(Math.min((largura - 30) / tamanho, (altura - 30) / tamanho));
-    margemX = (largura - celula * tamanho) / 2;
-    margemY = (altura - celula * tamanho) / 2;
+    largura = canvas.clientWidth;
+    altura = canvas.clientHeight;
+    var escala = window.devicePixelRatio || 1;
+    canvas.width = largura * escala;
+    canvas.height = altura * escala;
+    ctx.setTransform(escala, 0, 0, escala, 0, 0);
+    if (!jogoAtivo && !fimDeJogo) iniciarJogoEmEspera();
   }
 
-  function girarPeca(x, y) {
-    if (!jogoIniciado || x < 0 || y < 0 || x >= tamanho || y >= tamanho) return;
-    if (tabuleiro[y][x].tipo == 'reator' || tabuleiro[y][x].tipo == 'receptor') return;
-    tabuleiro[y][x].giro = (tabuleiro[y][x].giro + 1) % 4;
-    celulaSelecionada = { x: x, y: y };
-    acoes++;
-    calcularEnergia();
-    atualizarInformacoes();
+  function iniciarJogoEmEspera() {
+    criarNave();
+    criarNucleos();
+    criarDrones();
   }
 
-  function iniciarJogo() {
-    if (tabuleiro[receptorY][receptorX].ligado) {
-      fase++;
-      if (fase > 5) fase = 1;
-      tamanho = 4 + fase;
-      criarTabuleiro();
-      acoes = 0;
+  botaoInicio.addEventListener('click', function () {
+    if (fimDeJogo && setor < 3 && coletados == 4 && vidas > 0) {
+      setor++;
     }
-    jogoIniciado = true;
-    document.getElementById('game-overlay').classList.add('hidden');
-    document.getElementById('game-message').textContent = 'Missão ativa. Planeje seus giros.';
-  }
-
-  function reiniciarJogo() {
-    criarTabuleiro();
-    acoes = 0;
-    jogoIniciado = true;
-    document.getElementById('game-overlay').classList.add('hidden');
-    document.getElementById('game-message').textContent = 'Fase reiniciada. Escolha uma nova rota.';
-  }
-
-  function mudarFase(valor) {
-    fase = fase + valor;
-    if (fase < 1) fase = 5;
-    if (fase > 5) fase = 1;
-    tamanho = 4 + fase;
-    criarTabuleiro();
-    acoes = 0;
-    jogoIniciado = false;
-    document.getElementById('game-overlay').classList.remove('hidden');
-    mostrarMensagem('SINAL DE MARTE · MISSÃO 0' + fase, 'Conecte a estação.', 'Gire os circuitos para criar uma rota entre o reator e o receptor.');
-    document.getElementById('start-button').innerHTML = 'Iniciar missão <span>↗</span>';
-    atualizarInformacoes();
-  }
-
-  botaoInicio.addEventListener('click', iniciarJogo);
+    fimDeJogo = false;
+    document.getElementById('level-name').textContent = nomeSetor();
+    iniciarJogo();
+  });
   botaoReiniciar.addEventListener('click', reiniciarJogo);
-  botaoAnterior.addEventListener('click', function () { mudarFase(-1); });
-  botaoProximo.addEventListener('click', function () { mudarFase(1); });
-
-  canvas.addEventListener('click', function (evento) {
-    var retangulo = canvas.getBoundingClientRect();
-    var x = Math.floor((evento.clientX - retangulo.left - margemX) / celula);
-    var y = Math.floor((evento.clientY - retangulo.top - margemY) / celula);
-    girarPeca(x, y);
+  botaoAnterior.addEventListener('click', function () {
+    mudarSetor(-1);
+  });
+  botaoProximo.addEventListener('click', function () {
+    mudarSetor(1);
   });
 
   window.addEventListener('keydown', function (evento) {
-    if (!jogoIniciado) return;
-    if (evento.key == 'ArrowLeft') celulaSelecionada.x--;
-    else if (evento.key == 'ArrowRight') celulaSelecionada.x++;
-    else if (evento.key == 'ArrowUp') celulaSelecionada.y--;
-    else if (evento.key == 'ArrowDown') celulaSelecionada.y++;
-    else if (evento.key == 'Enter' || evento.key == ' ') {
-      evento.preventDefault();
-      girarPeca(celulaSelecionada.x, celulaSelecionada.y);
-      return;
-    } else if (evento.key.toLowerCase() == 'r') {
+    var tecla = evento.key.length == 1 ? evento.key.toLowerCase() : evento.key;
+    teclas[tecla] = true;
+    if (tecla == 'r') {
       reiniciarJogo();
       return;
-    } else {
-      return;
     }
-    evento.preventDefault();
-    if (celulaSelecionada.x < 0) celulaSelecionada.x = 0;
-    if (celulaSelecionada.y < 0) celulaSelecionada.y = 0;
-    if (celulaSelecionada.x >= tamanho) celulaSelecionada.x = tamanho - 1;
-    if (celulaSelecionada.y >= tamanho) celulaSelecionada.y = tamanho - 1;
+    if (tecla.indexOf('Arrow') == 0 || tecla == ' ') evento.preventDefault();
   });
-
+  window.addEventListener('keyup', function (evento) {
+    var tecla = evento.key.length == 1 ? evento.key.toLowerCase() : evento.key;
+    teclas[tecla] = false;
+  });
+  window.addEventListener('blur', function () {
+    teclas = {};
+  });
   window.addEventListener('resize', ajustarCanvas);
-  criarTabuleiro();
+
+  document.getElementById('level-name').textContent = nomeSetor();
+  document.getElementById('level-indicator').textContent = 'SETOR 01 / 03';
   ajustarCanvas();
-  atualizarInformacoes();
+  atualizarPainel();
   desenhar();
 }
