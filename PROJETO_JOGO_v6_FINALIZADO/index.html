@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10151c">
+    <meta
+      name="description"
+      content="Conheça Sinal de Marte, um jogo de pilotagem, combate e coleta em uma estação isolada."
+    >
+    <title>Sinal de Marte — Apresentação</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/site.js" defer></script>
+  </head>
+  <body>
+    <header class="cabecalho-site">
+      <a class="marca" href="index.html">
+        <span class="simbolo-marca">SM</span>
+        <span>SINAL<span class="marca-suave"> DE MARTE</span></span>
+      </a>
+      <button class="alternar-menu" id="botao-menu" type="button" aria-controls="navegacao" aria-label="Abrir menu" aria-expanded="false">☰</button>
+      <nav class="navegacao-principal" id="navegacao">
+        <a class="ativo" href="index.html">O projeto</a>
+        <a href="desenvolvedores.html">Desenvolvedores</a>
+        <a href="jogo.html">Jogar</a>
+      </nav>
+    </header>
+    <main>
+      <section class="apresentacao conteiner">
+        <div class="texto-apresentacao">
+          <p class="rotulo">
+            <span class="indicador-sinal"></span> TRANSMISSÃO RECEBIDA
+          </p>
+          <h1>Uma estação.<br><span class="destaque">Um último sinal.</span></h1>
+          <p class="descricao-apresentacao">
+            A equipe da estação Órbita FEI está cercada por drones e sem energia para transmitir.
+            Pilote a nave de resgate, recupere os núcleos e abra caminho até a estação.
+          </p>
+          <div class="acoes-apresentacao">
+            <a class="botao botao-principal" href="jogo.html">
+              Iniciar missão <span>↗</span>
+            </a>
+            <a class="link-texto" href="#como-funciona">
+              Conhecer o projeto <span>↓</span>
+            </a>
+          </div>
+          <div class="dados-apresentacao">
+            <div>
+              <strong>01—03</strong>
+              <span>SETORES</span>
+            </div>
+            <div>
+              <strong>← ↑ ↓ →</strong>
+              <span>PILOTAGEM</span>
+            </div>
+            <div>
+              <strong>SPACE</strong>
+              <span>DISPARO</span>
+            </div>
+          </div>
+        </div>
+        <div class="ilustracao-apresentacao" aria-label="Ilustração de uma estação espacial em Marte">
+          <div class="orbita orbita-um"></div>
+          <div class="orbita orbita-dois"></div>
+          <div class="planeta">
+            <div class="sombra-planeta"></div>
+            <i></i>
+            <i></i>
+            <i></i>
+          </div>
+          <div class="estacao">
+            <span class="nucleo-estacao"></span>
+            <span class="asa-estacao asa-esquerda"></span>
+            <span class="asa-estacao asa-direita"></span>
+            <span class="feixe-estacao"></span>
+          </div>
+          <div class="rotulo-sinal">
+            <span class="indicador-sinal"></span> ÓRBITA-FEI-01 <b>· SINAL FRACO</b>
+          </div>
+        </div>
+      </section>
+      <section class="secao conteiner" id="como-funciona">
+        <div class="cabecalho-secao">
+          <p class="rotulo">01 / SOBRE O JOGO</p>
+          <h2>Pilote, recupere<br>e sobreviva.</h2>
+          <p>
+            Os drones perseguem sua nave. Controle a direção dos disparos, cuide das vidas e
+            escolha uma rota segura para recolher os núcleos.
+          </p>
+        </div>
+        <div class="grade-recursos">
+          <article class="cartao-recurso">
+            <span class="icone-recurso">⌁</span>
+            <p class="rotulo">SISTEMA 01</p>
+            <h3>Controle a nave</h3>
+            <p>Gire, acelere e freie para atravessar o campo sem colidir com os drones.</p>
+          </article>
+          <article class="cartao-recurso">
+            <span class="icone-recurso">◉</span>
+            <p class="rotulo">SISTEMA 02</p>
+            <h3>Defenda a missão</h3>
+            <p>
+              Aponte a nave e dispare. Os drones perseguem você, então mantenha distância
+              enquanto mira.
+            </p>
+          </article>
+          <article class="cartao-recurso">
+            <span class="icone-recurso">⌬</span>
+            <p class="rotulo">SISTEMA 03</p>
+            <h3>Abra o portal</h3>
+            <p>
+              Recolha quatro núcleos e neutralize todos os drones. Só então o portal para a
+              estação será liberado.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section class="faixa-citacao">
+        <div class="conteiner conteudo-citacao">
+          <span class="simbolo-citacao">“</span>
+          <blockquote>Se ainda existe energia, ainda existe uma maneira.</blockquote>
+          <span class="credito-citacao">ÚLTIMO REGISTRO · PROF. F. PIMENTEL</span>
+        </div>
+      </section>
+      <section class="secao conteiner notas-projeto">
+        <div>
+          <p class="rotulo">02 / CRÉDITOS E PROCESSO</p>
+          <h2>SOBRE<br> O PROJETO</h2>
+        </div>
+        <div class="texto-notas">
+          <p>
+            O projeto foi desenvolvido para fins acadêmicos com HTML, CSS e JavaScript. A nave,
+            os disparos, os drones e os núcleos são desenhados no Canvas; as regras e interações
+            usam funções, objetos, arrays e eventos de teclado.
+          </p>
+          <p>
+            <strong>Uso de IA:</strong> O ChatGPT foi utilizado como apoio para estruturar e 
+            revisar partes do código e textos (Como canvas e animações). Para esta tarefa a 
+            IA também concentra-se em atividades de planejamento, como exploração de tópicos, esboço 
+            e pesquisa inicial.
+          </p>
+          <p id="referencias">
+            <strong>Referências técnicas:</strong> documentação complementar para consultar os
+            recursos utilizados no projeto. As aulas 05 a 08 de Programação Full Stack (CCP120)
+            são a base de JavaScript e Canvas. Os links abaixo explicam os recursos adicionais;
+            não representam trechos copiados nem um registro de consultas anteriores da equipe.
+          </p>
+          <ul class="referencias-lista">
+            <li><a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Math" target="_blank" rel="noopener noreferrer">MDN — Math</a>: seno, cosseno, raiz quadrada e números aleatórios.</li>
+            <li><a href="https://developer.mozilla.org/en-US/docs/Games/Techniques/2D_collision_detection" target="_blank" rel="noopener noreferrer">MDN — colisões 2D</a>: distância entre círculos e seus raios.</li>
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Transformations" target="_blank" rel="noopener noreferrer">MDN — transformações do Canvas</a>: rotação e deslocamento da nave.</li>
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame" target="_blank" rel="noopener noreferrer">MDN — requestAnimationFrame</a>: ciclo de animação (também na Aula 08).</li>
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/splice" target="_blank" rel="noopener noreferrer">MDN — Array.splice</a>: remoção de tiros do array.</li>
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key" target="_blank" rel="noopener noreferrer">MDN — KeyboardEvent.key</a>: leitura das teclas.</li>
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/devicePixelRatio" target="_blank" rel="noopener noreferrer">MDN — devicePixelRatio</a> e <a href="https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/setTransform" target="_blank" rel="noopener noreferrer">setTransform</a>: resolução do Canvas.</li>
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout" target="_blank" rel="noopener noreferrer">MDN — CSS Grid</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_media_queries" target="_blank" rel="noopener noreferrer">media queries</a> e <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_cascading_variables" target="_blank" rel="noopener noreferrer">variáveis CSS</a>: layout responsivo e identidade visual.</li>
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_animations" target="_blank" rel="noopener noreferrer">MDN — animações CSS</a> e <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/radial-gradient" target="_blank" rel="noopener noreferrer">gradientes radiais</a>: ilustração espacial.</li>
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/classList" target="_blank" rel="noopener noreferrer">MDN — classList</a>: abrir o menu e mostrar ou ocultar o painel.</li>
+          </ul>
+          <p>A arte do jogo é desenhada via Canvas/CSS. O ChatGPT também apoiou a revisão o desta versão.</p>
+          <a class="link-texto" href="desenvolvedores.html">
+            Conheça a equipe <span>↗</span>
+          </a>
+        </div>
+      </section>
+    </main>
+    <footer class="rodape-site conteiner">
+      <a class="marca" href="index.html">
+        <span class="simbolo-marca">SM</span>
+        <span>SINAL<span class="marca-suave"> DE MARTE</span></span>
+      </a>
+      <span>PROJETO ACADÊMICO · 2026</span>
+      <a href="jogo.html">ACESSAR O JOGO ↗</a>
+    </footer>
+  </body>
+</html>

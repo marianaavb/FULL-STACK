@@ -72,6 +72,17 @@ app.post('/cadastrar_post', (req, res) => {
     });
 });
 
+app.get('/blog', (req, res) => {
+    posts.find({}).toArray((erro, listaPosts) => {
+        if (erro) {
+            console.log(erro);
+            return res.status(500).send('Erro ao buscar posts.');
+        }
+
+        res.render('blog', { posts: listaPosts });
+    });
+});
+
 app.use(express.static('public'));
 
 let server = http.createServer(app);

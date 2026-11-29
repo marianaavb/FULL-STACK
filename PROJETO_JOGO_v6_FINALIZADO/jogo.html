@@ -14,92 +14,92 @@
     <script src="js/game.js" defer></script>
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="index.html">
-        <span class="brand-mark">SM</span>
-        <span>SINAL<span class="brand-dim"> DE MARTE</span></span>
+    <header class="cabecalho-site">
+      <a class="marca" href="index.html">
+        <span class="simbolo-marca">SM</span>
+        <span>SINAL<span class="marca-suave"> DE MARTE</span></span>
       </a>
-      <button class="menu-toggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
-      <nav class="main-nav">
+      <button class="alternar-menu" id="botao-menu" type="button" aria-controls="navegacao" aria-label="Abrir menu" aria-expanded="false">☰</button>
+      <nav class="navegacao-principal" id="navegacao">
         <a href="index.html">O projeto</a>
         <a href="desenvolvedores.html">Desenvolvedores</a>
-        <a class="active" href="jogo.html">Jogar</a>
+        <a class="ativo" href="jogo.html">Jogar</a>
       </nav>
     </header>
     <main>
-      <section class="game-intro shell">
+      <section class="introducao-jogo conteiner">
         <div>
-          <p class="eyebrow">
-            <span class="live-dot"></span> OPERAÇÃO DE RESGATE
+          <p class="rotulo">
+            <span class="indicador-sinal"></span> OPERAÇÃO DE RESGATE
           </p>
-          <h1>Abra caminho<br><span class="accent">até a estação.</span></h1>
+          <h1>Abra caminho<br><span class="destaque">até a estação.</span></h1>
           <p>
             Pilote, desvie e dispare. Recupere os núcleos antes que sua nave perca todas as vidas.
           </p>
         </div>
-        <div class="game-code">
+        <div class="codigo-jogo">
           <span>PROTOCOLO</span>
           <strong>CCP-120</strong>
           <span>RESGATE ESPACIAL / v1.0</span>
         </div>
       </section>
-      <section class="game-shell shell">
-        <div class="game-toolbar">
+      <section class="estrutura-jogo conteiner">
+        <div class="barra-jogo">
           <div>
-            <span class="eyebrow">MISSÃO ATUAL</span>
-            <strong id="level-name">01 / ÓRBITA BAIXA</strong>
+            <span class="rotulo">MISSÃO ATUAL</span>
+            <strong id="nome-setor">01 / ÓRBITA BAIXA</strong>
           </div>
-          <div class="game-stats">
-            <span>VIDAS <strong id="moves-left">3 / 3</strong></span>
-            <span>NÚCLEOS / DRONES <strong id="receivers">0/4 · 3</strong></span>
+          <div class="estatisticas-jogo">
+            <span>VIDAS <strong id="vidas-restantes">3 / 3</strong></span>
+            <span>NÚCLEOS / DRONES <strong id="objetivos-restantes">0/4 · 3</strong></span>
           </div>
           <button
-            class="icon-button"
-            id="reset-button"
+            class="botao-icone"
+            id="botao-reiniciar"
             type="button"
             aria-label="Reiniciar setor"
             title="Reiniciar setor"
           >↺</button>
         </div>
-        <div class="canvas-wrap">
+        <div class="area-canvas">
           <canvas
-            id="game-canvas"
+            id="tela-jogo"
             aria-label="Campo espacial. Pilote com as setas do teclado e pressione Espaço para disparar."
           ></canvas>
-          <div class="game-overlay" id="game-overlay">
-            <div class="overlay-card">
-              <span class="eyebrow">SINAL DE MARTE · SETOR 01</span>
-              <h2>Resgate a estação.</h2>
-              <p>
+          <div class="sobreposicao-jogo" id="painel-jogo">
+            <div class="cartao-painel">
+              <span class="rotulo" id="rotulo-painel">SINAL DE MARTE · SETOR 01</span>
+              <h2 id="titulo-painel">Resgate a estação.</h2>
+              <p id="texto-painel">
                 Recupere os quatro núcleos e neutralize os drones. O portal de saída só abre
                 quando os dois objetivos forem concluídos.
               </p>
-              <button class="button button-primary" id="start-button" type="button">
+              <button class="botao botao-principal" id="botao-inicio" type="button">
                 Iniciar missão <span>↗</span>
               </button>
             </div>
           </div>
         </div>
-        <div class="game-bottom">
-          <p id="game-message" aria-live="polite">Aguardando início da missão.</p>
-          <div class="level-controls">
-            <button class="level-button" id="prev-level" type="button" aria-label="Setor anterior">
+        <div class="rodape-jogo">
+          <p id="mensagem-jogo" aria-live="polite">Aguardando início da missão.</p>
+          <div class="controles-setor">
+            <button class="botao-setor" id="setor-anterior" type="button" aria-label="Setor anterior">
               ←
             </button>
-            <span id="level-indicator">SETOR 01 / 03</span>
-            <button class="level-button" id="next-level" type="button" aria-label="Próximo setor">
+            <span id="indicador-setor">SETOR 01 / 03</span>
+            <button class="botao-setor" id="setor-proximo" type="button" aria-label="Próximo setor">
               →
             </button>
           </div>
         </div>
       </section>
-      <section class="howto shell">
-        <div class="howto-title">
-          <p class="eyebrow">MANUAL DE OPERAÇÃO</p>
+      <section class="instrucoes conteiner">
+        <div class="titulo-instrucoes">
+          <p class="rotulo">MANUAL DE OPERAÇÃO</p>
           <h2>Como jogar</h2>
           <p>Pilotagem e combate são necessários para cumprir a missão.</p>
         </div>
-        <div class="howto-list">
+        <div class="lista-instrucoes">
           <article>
             <span>01</span>
             <div>
@@ -131,17 +131,17 @@
             </div>
           </article>
         </div>
-        <div class="key-guide">
+        <div class="guia-teclas">
           <span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> pilotar</span>
           <span><kbd>Espaço</kbd> disparar</span>
           <span><kbd>R</kbd> reiniciar</span>
         </div>
       </section>
     </main>
-    <footer class="site-footer shell">
-      <a class="brand" href="index.html">
-        <span class="brand-mark">SM</span>
-        <span>SINAL<span class="brand-dim"> DE MARTE</span></span>
+    <footer class="rodape-site conteiner">
+      <a class="marca" href="index.html">
+        <span class="simbolo-marca">SM</span>
+        <span>SINAL<span class="marca-suave"> DE MARTE</span></span>
       </a>
       <span>PROJETO ACADÊMICO · 2026</span>
       <a href="desenvolvedores.html">CONHECER A EQUIPE ↗</a>
