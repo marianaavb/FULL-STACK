@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Gerenciar carros</title>
+    <link rel="stylesheet" href="/styleCadLog.css">
+</head>
+<body>
+    <h1>Gerenciar carros</h1>
+
+    <p><a href="/carros">Voltar para os carros disponíveis</a></p>
+
+    <h2>Cadastrar carro</h2>
+
+    <form action="/cadastrar_carro" method="post">
+        <p>
+            <label for="Marca">Marca:</label>
+            <input type="text" id="Marca" name="Marca" required>
+        </p>
+
+        <p>
+            <label for="Modelo">Modelo:</label>
+            <input type="text" id="Modelo" name="Modelo" required>
+        </p>
+
+        <p>
+            <label for="Ano">Ano:</label>
+            <input type="number" id="Ano" name="Ano" required>
+        </p>
+
+        <p>
+            <label for="Qtde_disponivel">Quantidade disponível:</label>
+            <input type="number" id="Qtde_disponivel" name="Qtde_disponivel" min="0" required>
+        </p>
+
+        <button type="submit">Cadastrar carro</button>
+    </form>
+
+    <h2>Atualizar carro</h2>
+
+<form action="/atualizar_carro" method="post">
+    <p>
+        <label for="id_atualizar">ID do carro:</label>
+        <input type="text" id="id_atualizar" name="id" required>
+    </p>
+
+    <p>
+        <label for="marca_atualizar">Nova marca:</label>
+        <input type="text" id="marca_atualizar" name="Marca" required>
+    </p>
+
+    <p>
+        <label for="modelo_atualizar">Novo modelo:</label>
+        <input type="text" id="modelo_atualizar" name="Modelo" required>
+    </p>
+
+    <p>
+        <label for="ano_atualizar">Novo ano:</label>
+        <input type="number" id="ano_atualizar" name="Ano" required>
+    </p>
+
+    <p>
+        <label for="quantidade_atualizar">Nova quantidade:</label>
+        <input type="number" id="quantidade_atualizar" name="Qtde_disponivel" min="0" required>
+    </p>
+
+    <button type="submit">Atualizar carro</button>
+</form>
+
+<h2>Remover carro</h2>
+
+<form action="/remover_carro" method="post">
+    <p>
+        <label for="id_remover">ID do carro:</label>
+        <input type="text" id="id_remover" name="id" required>
+    </p>
+
+    <button type="submit">Remover carro</button>
+</form>
+
+<h2>Vender carro</h2>
+
+<form action="/vender_carro" method="post">
+    <p>
+        <label for="id_vender">ID do carro:</label>
+        <input type="text" id="id_vender" name="id" required>
+    </p>
+
+    <button type="submit">Vender uma unidade</button>
+</form>
+</body>
+</html>

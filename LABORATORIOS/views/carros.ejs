@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Carros disponíveis</title>
+    <link rel="stylesheet" href="/styleCadLog.css">
+</head>
+<body>
+    <h1>Carros disponíveis</h1>
+    
+    <p><a href="/gerenciar_carros.html">Gerenciar carros</a></p>
+    <% if (carros.length === 0) { %>
+        <p>Nenhum carro cadastrado.</p>
+    <% } else { %>
+        <% carros.forEach((carro) => { %>
+            <section>
+                <h2><%= carro.Marca %> <%= carro.Modelo %></h2>
+                <p>ID: <%= carro._id %></p>
+                <p>Ano: <%= carro.Ano %></p>
+
+                <% if (carro.Qtde_disponivel > 0) { %>
+                    <p>Disponíveis: <%= carro.Qtde_disponivel %></p>
+                <% } else { %>
+                    <p>Esgotado</p>
+                <% } %>
+            </section>
+        <% }) %>
+    <% } %>
+</body>
+</html>
